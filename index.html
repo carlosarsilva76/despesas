@@ -1578,11 +1578,14 @@ document.addEventListener('touchmove', function(e) {
 // CONFIG SUPABASE
 // ============================================================
 const SUPABASE_URL = 'https://dcoeclhvtpwefdvbhfzh.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjb2VjbGh2dHB3ZWZkdmJoZnpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODc4ODMsImV4cCI6MjA5NjA2Mzg4M30.BbuJlVU4PNXxjHjM6Tjq8S1AsI3rPreTQ1EvoAuMcgk';
+const SUPABASE_KEY = 'sb_publishable_ZgXN6auHfUS8JOJlMlX4VQ_W-qo0qes';
 const REPORT_EMAIL = 'carlosarsilva@gmail.com';
 
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+// Token para as funções do Supabase: a sessão de quem entrou (a chave publishable não é um JWT)
+async function _tokFn(){ try{ const r = await db.auth.getSession(); const s = r && r.data && r.data.session; if (s && s.access_token) return s.access_token; }catch(e){} return SUPABASE_KEY; }
+
 
 // ===== Documentos: bucket privado + signed URLs =====
 const DOCS_BUCKET = 'documentos-despesas';
@@ -1823,7 +1826,7 @@ async function consultarNIF(nif) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjb2VjbGh2dHB3ZWZkdmJoZnpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODc4ODMsImV4cCI6MjA5NjA2Mzg4M30.BbuJlVU4PNXxjHjM6Tjq8S1AsI3rPreTQ1EvoAuMcgk'
+          'Authorization': 'Bearer ' + (await _tokFn()), 'apikey': SUPABASE_KEY
         },
         body: JSON.stringify({ nif })
       }
@@ -4110,7 +4113,7 @@ async function handleLote(fileList) {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Authorization': 'Bearer ' + (await _tokFn()),
             'apikey': SUPABASE_KEY
           },
           body: JSON.stringify({ base64Data: base64, mediaType })
@@ -4672,7 +4675,7 @@ async function lerFaturaIA() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Authorization': 'Bearer ' + (await _tokFn()),
           'apikey': SUPABASE_KEY
         },
         body: JSON.stringify({ base64Data, mediaType })
